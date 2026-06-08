@@ -1,0 +1,32 @@
+{
+  "name": "erp-gps",
+  "version": "1.0.0",
+  "description": "GPSFDK ERP — Enterprise Resource Planning web app",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "autoprefixer": "^10.5.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.17.0",
+    "next": "^14.2.35",
+    "postcss": "^8.5.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^3.8.1",
+    "tailwindcss": "^3.4.19"
+  },
+  "devDependencies": {
+    "playwright": "^1.60.0"
+  }
+}
