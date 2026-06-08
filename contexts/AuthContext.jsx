@@ -1,45 +1,82 @@
 'use client';
 import { createContext, useContext, useState, useEffect } from 'react';
-import { MOCK_USERS } from '@/lib/mockData';
+import { createClient } from '@/utils/supabase/client';
 
 const AuthContext = createContext(null);
 
+// Maps a Supabase auth user into the shape the app expects.
+function mapUser(u) {
+  if (!u) return null;
+  const meta = u.user_metadata || {};
+  return {
+    id: u.id,
+    email: u.email,
+    name: meta.name || u.email?.split('@')[0] || 'User',
+    role: meta.role || 'web_developer',
+    department: meta.department || null,
+    phone: meta.phone || null,
+    avatar: meta.avatar || null,
+    ...meta,
+  };
+}
+
 export function AuthProvider({ children }) {
+  const [supabase] = useState(() => createClient());
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('gpsfdk_user');
-    if (stored) {
-      try { setUser(JSON.parse(stored)); } catch {}
-    }
-    setLoading(false);
-  }, []);
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setUser(mapUser(data.session?.user));
+      setLoading(false);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(mapUser(session?.user));
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [supabase]);
 
   const login = async (email, password) => {
-    const found = MOCK_USERS.find(u => u.email === email && u.password === password);
-    if (!found) throw new Error('Invalid email or password');
-    if (found.status !== 'Active') throw new Error('Account is deactivated. Contact admin.');
-    const { password: _, ...safeUser } = found;
-    const withToken = { ...safeUser, token: btoa(JSON.stringify({ id: safeUser.id, role: safeUser.role, exp: Date.now() + 86400000 })) };
-    setUser(withToken);
-    localStorage.setItem('gpsfdk_user', JSON.stringify(withToken));
-    return withToken;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message);
+    return mapUser(data.user);
   };
 
-  const logout = () => {
+  // Returns { needsConfirmation: boolean }. When email confirmation is enabled
+  // in Supabase, no session is created until the user confirms via email.
+  const register = async ({ name, email, password, role }) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name, role: role || 'web_developer' } },
+    });
+    if (error) throw new Error(error.message);
+    return { needsConfirmation: !data.session };
+  };
+
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem('gpsfdk_user');
   };
 
-  const updateProfile = (updates) => {
-    const updated = { ...user, ...updates };
-    setUser(updated);
-    localStorage.setItem('gpsfdk_user', JSON.stringify(updated));
+  const updateProfile = async (updates) => {
+    const { data, error } = await supabase.auth.updateUser({ data: updates });
+    if (error) throw new Error(error.message);
+    setUser(mapUser(data.user));
+    return mapUser(data.user);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

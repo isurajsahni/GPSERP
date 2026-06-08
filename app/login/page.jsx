@@ -1,16 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, EyeOff, MapPin, Lock, Mail, AlertCircle } from 'lucide-react';
-
-const DEMO_ACCOUNTS = [
-  { role: 'Super Admin', email: 'admin@gpsfdk.com', password: 'admin123', color: 'bg-purple-100 text-purple-800' },
-  { role: 'Web Developer', email: 'dev@gpsfdk.com', password: 'dev123', color: 'bg-blue-100 text-blue-800' },
-  { role: 'Designer', email: 'design@gpsfdk.com', password: 'design123', color: 'bg-pink-100 text-pink-800' },
-  { role: 'Marketing', email: 'marketing@gpsfdk.com', password: 'mkt123', color: 'bg-orange-100 text-orange-800' },
-  { role: 'Operations', email: 'ops@gpsfdk.com', password: 'ops123', color: 'bg-green-100 text-green-800' },
-];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -34,8 +27,6 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
-  const fillDemo = (acc) => { setEmail(acc.email); setPassword(acc.password); setError(''); };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 flex items-center justify-center p-4">
@@ -94,20 +85,17 @@ export default function LoginPage() {
                 {loading ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Signing in...</> : 'Sign In'}
               </button>
             </form>
+
+            <p className="text-center text-sm text-gray-500 mt-6">
+              Don&apos;t have an account?{' '}
+              <Link href="/register" className="text-blue-600 font-medium hover:underline">Create one</Link>
+            </p>
           </div>
         </div>
 
-        <div className="mt-4 bg-white/10 backdrop-blur rounded-xl p-4">
-          <p className="text-blue-200 text-xs font-medium mb-3 text-center">DEMO ACCOUNTS — Click to fill</p>
-          <div className="grid grid-cols-1 gap-2">
-            {DEMO_ACCOUNTS.map(acc => (
-              <button key={acc.role} onClick={() => fillDemo(acc)} className="flex items-center justify-between px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs text-white">
-                <span className={`px-2 py-0.5 rounded-full font-medium text-xs ${acc.color}`}>{acc.role}</span>
-                <span className="text-blue-200">{acc.email}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <p className="text-center mt-4">
+          <Link href="/" className="text-blue-300 text-sm hover:text-white transition-colors">← Back to home</Link>
+        </p>
 
         <p className="text-center text-blue-400 text-xs mt-4">© 2026 GPSFDK.com — All rights reserved</p>
       </div>
